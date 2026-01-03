@@ -60,7 +60,7 @@ const store = MongoStore.create({
     touchAfter:24*3600,
 });
 
-store.on("error", () => {
+store.on("error", (err) => {
     console.log("ERROR IN MONGO SESSION STORE", err);
 });
 
@@ -103,7 +103,7 @@ passport.deserializeUser(User.deserializeUser());
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
-    res.locals.currUser = req.user;
+    res.locals.currUser = req.user || null;
     next();
 });
 
@@ -139,15 +139,26 @@ app.use("/", userRouter);
 // });
 
 
-app.use((req, res) => {
-    res.status(404).send("page not found");
+// app.use((req, res) => {
+//     res.status(404).send("page not found");
+// });
+
+app.all("/", (req, res, next) => {
+    next(new ExpressError("Page Not Found", 404));
 });
 
-app.use((err, req, res, next ) => {
-    let {statusCode=500, message="someting went wrong"} = err;
-    res.render("error.ejs",{message});
-    // res.status(statusCode).send(message);
+
+// app.use((err, req, res, next ) => {
+//     let {statusCode=500, message="someting went wrong"} = err;
+//     res.render("error.ejs",{message});
+//     // res.status(statusCode).send(message);
+// });
+
+app.use((err, req, res, next) => {
+    const { statusCode = 500, message = "Something went wrong" } = err;
+    res.status(statusCode).render("error.ejs", { message });
 });
+
 
 
 app.listen(8080, () => {
