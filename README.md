@@ -1,3 +1,3 @@
 # WanderLust
 Listing webiste
-This is my latest Project
+This website helps to explore the places
